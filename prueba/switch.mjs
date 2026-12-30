@@ -34,6 +34,21 @@ const guardar = (r) => {
 };
 const cookies = () => Object.entries(tarro).map(([k, v]) => `${k}=${v}`).join('; ');
 
+const xsrf = () => ({ 'x-xsrf-token': decodeURIComponent(tarro['XSRF-TOKEN'] ?? '') });
+
+/** Inicia sesión con la cuenta que creó armar.sh: sin ella no se escanea. Las sesiones están en la base, así que sobrevive a los cambios. */
+async function entrarAlGestor() {
+	guardar(await fetch(`${GESTOR}/login`));
+	const r = guardar(
+		await fetch(`${GESTOR}/login`, {
+			method: 'POST',
+			headers: { cookie: cookies(), accept: 'application/json', 'content-type': 'application/json', ...xsrf() },
+			body: JSON.stringify({ email: 'prueba@example.com', password: 'clave-de-prueba' })
+		})
+	);
+	return r.status;
+}
+
 /** Con qué dice su página que lee (con RAD lee varios documentos a la vez) */
 async function motorDeLaPagina() {
 	const texto = await guardar(await fetch(`${GESTOR}/escaner`, { headers: { cookie: cookies() } })).text();
@@ -49,7 +64,7 @@ async function escanear() {
 	const r = guardar(
 		await fetch(`${GESTOR}/escaner/extraer`, {
 			method: 'POST',
-			headers: { cookie: cookies(), accept: 'application/json', 'x-xsrf-token': decodeURIComponent(tarro['XSRF-TOKEN'] ?? '') },
+			headers: { cookie: cookies(), accept: 'application/json', ...xsrf() },
 			body: datos
 		})
 	);
@@ -110,6 +125,10 @@ let r = await hook('GET', `motor-estado?id=${ID}`, '');
 si(r.http === 500 && /token/.test(r.error), 'sin token los hooks no contestan nada', r);
 r = await estado();
 si(r.motor === 'rad' && !r.ocupado && !r.problemas.rad && !r.problemas.ocr && !r.cambios.length, 'lee con RAD y los dos motores están listos', r);
+r = await escanear();
+si(r.http === 401 || r.http === 419, 'sin cuenta no se escanea', r);
+r = await entrarAlGestor();
+si(r === 200, 'el Gestor deja entrar', r);
 si((await motorDeLaPagina()) === 'rad', 'la página del Gestor dice lo mismo', await motorDeLaPagina());
 si(sesion, 'el panel deja entrar con la cuenta que creó el instalador', entrada.status);
 r = await escanear();

@@ -9,7 +9,7 @@ En `/dev/motor` hay un switch para elegir con qué lee el escáner:
 - **RAD**: Google Document AI. Cobra por página.
 - **OCR**: OCR Back, el de antes, en el servidor de CSI.
 
-Al moverlo, `webhook-central` (`scripts/motor.sh`) comprueba que el motor nuevo conteste, vuelve a crear el contenedor del Gestor con la llave de RAD puesta o vacía y confirma en su página que ya lee con ese. Mientras tanto el escáner deja de contestar unos segundos.
+Al moverlo, `webhook-central` (`scripts/motor.sh`) comprueba que el motor nuevo conteste, vuelve a crear el contenedor del Gestor con la llave de RAD puesta o vacía y confirma que ya lee con ese. Mientras tanto el escáner deja de contestar unos segundos.
 
 - El código y el `.env` del Gestor no cambian, y sus escaneos tampoco.
 - El motor elegido se conserva cuando se despliega el Gestor.

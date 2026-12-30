@@ -49,5 +49,7 @@ MOTOR_ESPERA=40 nohup webhook -hooks "$WC/hooks.json" -port 8090 -verbose >/tmp/
 
 echo "── Gestor"
 "$WC/scripts/deploy.sh" "$ID" >/tmp/gestor.log 2>&1 || { tail -n 60 /tmp/gestor.log; exit 1; }
+# Para escanear se necesita una cuenta; con ella entra switch.mjs
+(cd "$PROJECT_ROOT" && docker compose exec -T app php artisan tinker --execute='App\Models\User::forceCreate(["name" => "Prueba", "email" => "prueba@example.com", "password" => "clave-de-prueba"]);')
 echo "── Scanner Monitor"
 bash "$WC/scripts/crear-scanner-monitor.sh" || { tail -n 40 /tmp/crear-scanner-monitor.log; exit 1; }

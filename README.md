@@ -36,4 +36,4 @@ Solo hay Dev: rama `dev`, puerto 3436.
 
 ## Prueba de punta a punta
 
-`prueba/` arma en GitHub Actions lo mismo que hay en el servidor (`webhook-central`, el Gestor con su base y este panel; solo RAD y el OCR son de mentira) y mueve el switch de verdad. Corre sola cuando cambia lo que la afecta; si el cambio fue en `webhook-central`, se vuelve a correr desde la pestaña Actions.
+`prueba/` arma en GitHub Actions lo mismo que hay en el servidor (`webhook-central`, el Gestor con su base y este panel; solo RAD y el OCR son de mentira) y mueve el switch de verdad. La corre `webhook-central`, que es donde vive `scripts/motor.sh`: sola cuando cambia algo de allá que la afecta y, si el cambio fue aquí, a mano desde su pestaña Actions («Prueba del switch»).
